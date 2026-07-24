@@ -42,12 +42,16 @@ return () => clearTimeout(timer);
 const {data: interactions} = useQuery({
     queryKey: ['interactions-meta', video.id],
     queryFn: () => videoApi.getInteractions(video.id),
+    refetchOnWindowFocus: false,
+    staleTime: 1000*60*5,
 });
 
 //consepto de datos para el perfil de el autor
 const {data: autor} = useQuery({
     queryKey: ['user_autor', video.userId],
     queryFn: () => userApi.getProfile(video.userId),
+    refetchOnWindowFocus: false,
+    staleTime: 1000*60*5,
 });
 
 const isMyVideo = isOwner(video.userId);
@@ -136,11 +140,11 @@ togglePlay();
 }, []);
 
 return (
-    <div className="min-h-screen bg-black text-white pb-20">
+    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50 pb-20 transition-colors duration-300">
         {/* contenedor de el video */}
     <div className="w-full bg-black sticky top-0 z-10 shadow-2xl">
         <div 
-        className="max-w-6xl mx-auto aspect-video bg-gray-900 relative group"
+        className="max-w-6xl mx-auto aspect-video bg-zinc-900 relative group"
     ref={containerRef} 
             role="application"
     aria-roledescription="reproductor"
@@ -163,9 +167,9 @@ return (
             <div className="absolute bottom-0 left-0 right-0 bg-linear-to-t from-black/90 to-transparent p-4 opacity-100 transition-opacity">
 
 {/* barra de progreso */}
-<div className="w-full h-1 bg-gray-600 mb-4 rounded-full overflow-hidden">
+<div className="w-full h-1 bg-zinc-600 mb-4 rounded-full overflow-hidden">
     <div
-    className="h-full bg-red-600 transition-all duration-100"
+    className="h-full bg-indigo-500 dark:bg-cyan-400 transition-all duration-100"
     style={{width: `${video.duration > 0 ? (progress / video.duration)* 100 : 0}%` }}
     role="progressbar"
     aria-label="progreso de el video"
@@ -176,7 +180,7 @@ return (
     />
 </div>
 
-<div className="flex items-center justify-between">
+<div className="flex items-center justify-between text-white">
     <div className="flex items-center gap-4">
         {/* boton play / pause */}
         <button
@@ -191,7 +195,7 @@ return (
         {/* retroceder 5 segundos */}
         <button
         onClick={() => handleSec(-5)}
-        className="text-gray-300 hover:text-white"
+        className="text-zinc-300 hover:text-white"
         aria-label="retroceder 5 segundos"
         >
         <RotateCcw size={20} />    
@@ -200,7 +204,7 @@ return (
         {/* avanzar 5 segundos */}
         <button
         onClick={() => handleSec(5)}
-        className="text-gray-300 hover:text-white"
+        className="text-zinc-300 hover:text-white"
         aria-label="avanzar 5 segundos"
         >
         <RotateCw size={20} />    
@@ -230,25 +234,25 @@ return (
         {/* informacion de el video */}
         <main className="max-w-6xl mx-auto px-4 mt-6">
             {/* titulo grande y resaltado en blanco */}
-            <h1 className="text-2xl font-bold leading-tight">{video.title}</h1>
+            <h1 className="text-2xl font-black leading-tight text-zinc-900 dark:text-white">{video.title}</h1>
 
             {/* fila de acciones
             en movil es una torre y en pc es una fila con estacio en medio */}
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4 mt-4 py-2 border-b border-gray-800 pb-6">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4 mt-4 py-2 border-b border-zinc-200 dark:border-zinc-800 pb-6">
 
                 {/* lado izquierdo, autor */}
                 <div className="flex items-center gap-4">
                                     <Link href={`/profile/${video.userId}`} className="flex items-center gap-4 group">
-                                    <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-800 shrink-0">
+                                    <div className="w-10 h-10 rounded-full overflow-hidden bg-zinc-200 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 shrink-0">
                                         {autor?.profilePictureUrl ? (
 <Image src={autor.profilePictureUrl} alt="" width={40} height={40} className="object-cover" />
                                         ) : (
-<div className="w-full h-full flex items-center justify-center bg-blue-700 text-white"><User size={20} /></div>
+<div className="w-full h-full flex items-center justify-center bg-indigo-600 dark:bg-cyan-600 text-white"><User size={20} /></div>
                                         )}
                                     </div>
                                     <div className="flex flex-col">
-                                    <span className="font-bold group-hover:text-blue-400 transition-colors">{autor?.username}</span>
-                                    <span className="text-xs text-gray-400">Canal de videos</span>
+                                    <span className="font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-indigo-600 dark:group-hover:text-cyan-400 transition-colors">{autor?.username}</span>
+                                    <span className="text-xs text-zinc-500 dark:text-zinc-400">Canal de videos</span>
                                     </div>
                 </Link>
                 <div className="md:ml-4">
@@ -259,7 +263,7 @@ return (
                                 {/* lado derecho, botones de interaccion */}
                                 <div className="flex items-center gap-2 w-full md:w-auto justify-end">
                                     <button
-                                    className={`flex items-center gap-2 px-4 py-2 rounded-full transition-colors ${isLiked ? 'bg-white text-black' : 'bg-gray-800 hover:bg-gray-700'}`}
+                                    className={`flex items-center gap-2 px-4 py-2 rounded-full transition-all ${isLiked ? 'bg-indigo-600 dark:bg-cyan-400 text-white dark:text-zinc-950' : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-300 dark:hover:bg-zinc-700'}`}
                                     onClick={() => likeMutation.mutate()}
                                     disabled={likeMutation.isPending}
                                     title={btnLike}
@@ -269,7 +273,7 @@ return (
                                         <span className="font-bold">{totalLikes}</span>
                                     </button>
 
-                                    <button className="flex items-center gap-2 px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-full" title="compartir">
+                                    <button className="flex items-center gap-2 px-4 py-2 bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-300 dark:hover:bg-zinc-700 rounded-full" title="compartir">
                                         <Share2 size={20} />
                                     <span className="hidden sm:inline">compartir</span>
                                     </button>
@@ -281,13 +285,13 @@ return (
             </div>
 
             {/* descripcion */}
-            <div className="mt-4 bg-gray-900/50 rounded-xl p-4 border border-gray-800">
-            <p className={`text-sm text-gray-200 leading-relaxed ${!showFullDescription && 'line-clamp-3'}`}>
+            <div className="mt-4 bg-white dark:bg-zinc-900 rounded-xl p-4 border border-zinc-200 dark:border-zinc-800 shadow-sm">
+            <p className={`text-sm text-zinc-700 dark:text-zinc-200 leading-relaxed ${!showFullDescription && 'line-clamp-3'}`}>
                 {video.description || "sin descripcion"}
             </p>
             <button
             onClick={()  => setShowFullDescription(!showFullDescription)}
-            className="mt-2 text-sm font-bold text-white hover:underline flex items-center gap-1"
+            className="mt-2 text-sm font-bold text-indigo-600 dark:text-cyan-400 hover:underline flex items-center gap-1"
             >
                 {showFullDescription ? "ver menos" : "ver mas"}
             </button>
@@ -295,13 +299,13 @@ return (
 
             {/* sseccion de comentarios */}
             <div className="mt-10">
-                <div className="flex items-center gap-2 mb-6">
+                <div className="flex items-center gap-2 mb-6 text-zinc-800 dark:text-zinc-100">
                     <MessageCircle size={24} />
                     <h2 className="text-xl font-bold">{interactions?.totalComments || 0} comentarios</h2>
                                     </div>
 
 <form
-className="p-4 border-b border-gray-800 flex gap-2"
+className="p-4 border-b border-zinc-200 dark:border-zinc-800 flex gap-2"
 onSubmit={(e)  => {
     e.preventDefault();
     const val = inputRef.current?.value;
@@ -311,10 +315,11 @@ onSubmit={(e)  => {
 ref={inputRef}
 type="text"
 placeholder="añadir comentario"
-className="flex-1 bg-gray-800 text-white p-2 rounded-lg outline-none focus:ring-2 focus:ring-blue-500" />
+className="flex-1 bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-white p-2 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-cyan-400 transition-all" 
+/>
 
 <button type="submit" title="enviar"
-className="text-blue-500 p-2">
+className="text-indigo-600 dark:text-cyan-400 p-2 scale-105 transition-transform">
     <Send size={20} />
 </button>
 </form>

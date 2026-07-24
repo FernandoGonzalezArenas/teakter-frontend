@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+  <defs>
+    <linearGradient id="tk-grad-2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EC4899"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+  <!-- Trazo continuo TK -->
+  <path d="M 30,65 H 90 M 60,65 V 135 M 105,65 V 135 M 105,100 L 150,65 M 120,88 L 155,135" 
+        stroke="url(#tk-grad-2)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Nodos de conexión -->
+  <circle cx="30" cy="65" r="8" fill="#EC4899"/>
+  <circle cx="150" cy="65" r="8" fill="#8B5CF6"/>
+  <circle cx="155" cy="135" r="8" fill="#8B5CF6"/>
+  <circle cx="60" cy="135" r="8" fill="#EC4899"/>
+</svg>

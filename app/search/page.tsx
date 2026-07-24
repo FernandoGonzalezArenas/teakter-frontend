@@ -10,7 +10,7 @@ export async function generateMetadata({ searchParams}: Props): Promise<Metadata
 const query= params.q || '';
 
 return {
-    title: `${query} | WeTube`,
+    title: `${query} | Teakter`,
 }
 }
 

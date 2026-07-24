@@ -41,6 +41,8 @@ useEffect(() => {
 const {data: interactions, isLoading} = useQuery({
 queryKey: ['interactions-meta', video.id],
 queryFn: () => videoApi.getInteractions(video.id),
+refetchOnWindowFocus: false,
+staleTime: 1000*60*5,
 });
 
 //mutacion de el like (usar el microservicio likes directamente)
@@ -62,6 +64,8 @@ const btnTitle=isLiked ?
 const {data: autor} = useQuery({
     queryKey: ['usuario_autor', video.userId],
     queryFn: () => userApi.getProfile(video.userId),
+    refetchOnWindowFocus: false,
+    staleTime: 1000*60*5,
 });
 
 const isMyVideo = isOwner(video.userId);
@@ -115,7 +119,7 @@ videoRef.current.play().catch(() => {}); // Evita el error de "Uncaught (in prom
                             }
                         }
                             break;
-                            case "w":
+                            case "t":
                                 e.preventDefault();
                                 router.push('/');
                                 break;
@@ -131,7 +135,7 @@ videoRef.current.play().catch(() => {}); // Evita el error de "Uncaught (in prom
     }, [onNext, onPrev, showComments, router]);
 
     return(
-        <div className="relative h-screen w-full bg-black flex items-center justify-center overflow-hidden outline-none"
+        <div className="relative h-screen w-full bg-zinc-950 flex items-center justify-center overflow-hidden outline-none"
         ref={containerRef}
         role="application" //esto indica que es un widget interactivo
         aria-roledescription="Reproductor" //descripcion de el componente / widget interactivo
@@ -142,7 +146,7 @@ videoRef.current.play().catch(() => {}); // Evita el error de "Uncaught (in prom
             <video
             ref={videoRef}
             src={video.videoUrl}
-            className="h-full w-auto max-w-full"
+            className="h-full w-auto max-w-full bg-black"
             aria-hidden="true" //evitamos repeticion de texto
             autoPlay
             loop
@@ -157,13 +161,13 @@ videoRef.current.play().catch(() => {}); // Evita el error de "Uncaught (in prom
 </div>
 
                 {/* lateral de interacciones (Accesible por Tab) */}
-                <div className="absolute right-4 bottom-20 flex flex-col gap-6 items-center">
+                <div className="absolute right-4 bottom-20 flex flex-col gap-6 items-center z-10">
                     <div className="flex flex-col items-center gap-2">
                     {/* perfil de el autor */}
                         <Link href={`/profile/${video.userId}`} 
                         className="group flex flex-col items-center gap-2"
                         title={`ir al perfil de ${autor?.username || 'este usuario'}`}>
-                            <div                         className="shrink-0 bg-gray-800 rounded-full border border-gray-600 hover:scale-110 transition-transform overflow-hidden w-12 h-12 flex items-center justify-center"> 
+                            <div                         className="shrink-0 bg-zinc-800 rounded-full border border-zinc-600 hover:scale-110 transition-transform overflow-hidden w-12 h-12 flex items-center justify-center"> 
                             {autor?.profilePictureUrl ? (
 <Image
 src={autor.profilePictureUrl}
@@ -176,7 +180,7 @@ className="object-cover"
                         <User className="text-white" size={28} />
                             )}
 </div>
-                        <span className="text-white font-bold text-lg group-hover:underline">{autor?.username}</span>
+                        <span className="text-white font-bold text-sm shadow-md group-hover:text-cyan-400 dark:group-hover:text-cyan-400 transition-colors">{autor?.username}</span>
 </Link>
 
 {/* boton de subscripcion */}
@@ -190,7 +194,7 @@ className="object-cover"
                 {/* boton de like */}
                 <div className="flex flex-col items-center">
                     <button 
-                    className={`p-3 rounded-full hover:bg-red-500/50 transition-colors ${isLiked ? 'bg-red-500' : 'bg-gray-800/50'} ${likeMutation.isPending || isLoading ? 'opacity-50 cursor-not-allowed' : ''}`} 
+                    className={`p-3 rounded-full hover:bg-indigo-600/50 dark:hover:bg-cyan-400/50 transition-colors shadow-lg ${isLiked ? 'bg-indigo-600 dark:bg-cyan-400 text-white dark:text-zinc-950' : 'bg-zinc-900/80 border border-zinc-700 text-white'} ${likeMutation.isPending || isLoading ? 'opacity-50 cursor-not-allowed' : ''}`} 
                     title={btnTitle}
                     onClick={(e) => {
                         e.stopPropagation();
@@ -201,28 +205,28 @@ className="object-cover"
                     aria-pressed={isLiked}
                     aria-label={btnTitle}
                     >
-                    <Heart className={`text-white ${isLiked ? 'fill-current' : ''}`} size={30} />
+                    <Heart className={isLiked ? 'fill-current' : ''} size={30} />
                     </button>
-<span className="text-white text-xs font-bold shadow-sm">{totalLikes || 0}</span>                    
+<span className="text-white text-xs font-bold shadow-md mt-1">{totalLikes || 0}</span>                    
 </div>
 
                     {/* boton de comentarios */}
     <div className="flex flex-col items-center">
         <button 
-        className="p-3 bg-gray-800/50 rounded-full hover:bg-blue-500/50 transition-colors" 
+        className="p-3 bg-zinc-900/80 border border-zinc-700 rounded-full hover:bg-indigo-600/50 dark:hover:bg-cyan-400/50 transition-colors text-white shadow-lg" 
         title={`comentarios (${interactions?.totalComments})`}
         onClick={(e) => {
 e.stopPropagation();
             setShowComments(true);
         }}
                 >
-        <MessageCircle className="text-white" size={30} />
+        <MessageCircle size={30} />
         </button>
-<span className="text-white text-xs font-bold shadow-sm">{interactions?.totalComments || 0}</span>
+<span className="text-white text-xs font-bold shadow-md mt-1">{interactions?.totalComments || 0}</span>
     </div>
 
                 {/* boton compartir */}
-                <button className="p-3 bg-gray-800/50 rounded-full hover:bg-green-500/50 transition-colors" title="compartir">
+                <button className="p-3 bg-zinc-900/80 border border-zinc-700 rounded-full hover:bg-indigo-600/50 dark:hover:bg-cyan-400/50 transition-colors text-white shadow-lg" title="compartir">
                 <Share2 className="text-white" size={30} />
                 </button>
 
@@ -247,9 +251,9 @@ e.stopPropagation();
 )}
 
     {/* informacion de el video (abajo a la izquierda) */}
-        <div className="absolute bottom-8 left-8 max-w-[80%] text-white">
-        <h2 className="text-xl font-bold">{video.title}</h2>
-        <p className="text-xs text-gray-300 mt-2 line-clamp-2">{video.description}</p>    
+        <div className="absolute bottom-8 left-8 max-w-[75%] text-white z-10 bg-linear-to-r from-black/60 via-black/30 to-transparent p-4 rounded-xl backdrop-blur-xs">
+        <h2 className="text-xl font-black drop-shadow-md">{video.title}</h2>
+        <p className="text-xs text-zinc-300 mt-2 line-clamp-2 drop-shadow-sm">{video.description}</p>    
         </div>
                 </div>
     )

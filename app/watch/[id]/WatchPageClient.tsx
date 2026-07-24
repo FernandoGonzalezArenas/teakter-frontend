@@ -54,6 +54,8 @@ if (videos.length>0 && videoId) {
         queryKey: ['video-playback', videoId],
         queryFn: () => videoApi.getPlaybackInfo(videoId),
         enabled: !!videoId,
+        refetchOnWindowFocus: false,
+        staleTime: 1000*60*5,
     });
 
 //precarga de el video siguiente
@@ -72,8 +74,6 @@ link.rel='prefetch';
 link.as='video';
 link.href=nextVideo.videoUrl;
 document.head.appendChild(link);
-
-            console.log(`precargando datos de la ruta /watch/${nextVideo.id}`);
 
             //eliminar el elemento link cuando el componente se desmonte o el ID cambie
             return () => {

@@ -24,16 +24,16 @@ onSuccess: () => {
 }
  });
 
- if(isLoading) return <div className="h-9 w-24 bg-gray-800 animate-pulse rounded-full" />
+ if(isLoading) return <div className="h-9 w-24 bg-zinc-200 dark:bg-zinc-800 animate-pulse rounded-full" />
 
  return (
     <button
     onClick={() => mutation.mutate() }
     disabled={mutation.isPending}
-    className={`px-6 py-2 rounded-full font-bold text-sm transition-all ${
+    className={`px-5 py-2 rounded-full font-bold text-xs transition-all active:scale-95 duration-200 shrink-0 ${
         status?.subscriptionByUser ?
-        'bg-gray-800 text-gray-300 hover:bg-gray-700' :
-        'bg-white text-black hover:scale-105 active:scale-95'
+        'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800' :
+        'bg-zinc-950 text-white hover:bg-zinc-900 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-100 shadow-sm'
     }`}
     >
         {status?.subscriptionByUser ? 'subscrito' : 'subscribirse'}

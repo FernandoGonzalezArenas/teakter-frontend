@@ -54,29 +54,31 @@ if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
  return () => observer.disconnect();
 }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
-if(error) return <p className="text-red-500 p-4">Error al cargar comentarios</p>;
+if(error) return <p className="text-red-500 dark:text-red-400 p-4 text-center font-semibold text-sm">Error al cargar comentarios</p>;
 
 if (totalComments === 0 && !isLoading) {
-    return <p className="text-gray-500 text-center py-10">se el primero en comentar...</p>;
+    return <p className="text-zinc-500 dark:text-zinc-400 text-center py-10 text-sm font-medium">se el primero en comentar...</p>;
 }
 
 return (    
             <div ref={containerRef} className="flex-1 overflow-y-auto p-4 space-y-4">
 
                 {/* lista de comentarios */}
-                {isLoading ? <p className="text-gray-500">Cargando... </p> : 
+                {isLoading ? <p className="text-zinc-500 dark:text-zinc-400 text-center py-4 text-sm animate-pulse">Cargando... </p> : 
                 interactions?.map((c) => (
-                    <article key={c.id} className="flex flex-col border-b border-gray-800/50 pb-2">
-                        <h4 className="text-blue-400 text-sm font-bold">{c.usernameAuthor}</h4>
-                        <span className="text-gray-500 text-[10px]">{new Date(c.createdAt).toLocaleString()}</span>
-                        <p className="text-white text-sm">{c.content}</p>
+                    <article key={c.id} className="flex flex-col border-b border-zinc-200 dark:border-zinc-800/60 pb-3 last:border-0">
+                        <div className="flex items-baseline justify-between gap-2 mb-1">
+                        <h4 className="text-zinc-900 dark:text-zinc-100 text-sm font-bold">{c.usernameAuthor}</h4>
+                        <span className="text-zinc-400 dark:text-zinc-500 text-[10px]">{new Date(c.createdAt).toLocaleString()}</span>
+</div>
+                        <p className="text-zinc-700 dark:text-zinc-300 text-sm leading-relaxed whitespace-pre-wrap">{c.content}</p>
     </article>
                 ))
                 }
 
                 {/* elemento invisible que dispara la carga de la siguiente pagina */}
                 <div ref={loadMoreRef} className="h-10 w-full flex items-center justify-center">
- {isFetchingNextPage && <p className="text-blue-500 text-xs animate-pulse">Cargando</p>}                   
+ {isFetchingNextPage && <p className="text-indigo-600 dark:text-cyan-400 text-xs font-bold animate-pulse">Cargando...</p>}                   
                 </div>
             </div>
     )

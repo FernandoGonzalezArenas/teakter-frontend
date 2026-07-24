@@ -2,11 +2,11 @@ import { Metadata } from "next";
 import ProfilePageClient from "./profilePageClient";
 
 interface Props {
- params: { id: string};   
+params: Promise<{ id: string }>; // 👈 Promise aquí
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-    const id = params.id;
+    const { id } = await params;
 
     try {
 const res = await fetch(`http://localhost:8080/users/${id}`, {
@@ -18,12 +18,12 @@ if(!res.ok) throw new Error();
 const perfil = await res.json();
 
 return {
-title: `${perfil.username} | WeTube`,
+title: `${perfil.username} | Teakter`,
 };
     } catch {
 return {
-    title: 'WeTube',
-}
+    title: '| Teakter',
+};
     }
 }
 

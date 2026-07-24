@@ -52,46 +52,56 @@ router.push(`/search?q=${query}&type=${type}`);
 };
 
     return (
-        <div className="p-6">
-            <h1 className="mb-4 text-xl font-bold">resultados para: <span className="text-blue-400">"{query}"</span></h1>
+        <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50 p-6 pt-24 transition-colors duration-300">
+            <div className="max-w-7xl mx-auto">
+            <h1 className="mb-6 text-xl font-bold tracking-tight">resultados para: <span className="text-indigo-600 dark:text-cyan-400">{query}</span></h1>
 
             {/* filtros de busqueda */}
-            <div className="mb-6 flex gap-4">
+            <div className="mb-8 flex gap-3 text-sm font-semibold">
                 <button
                 onClick={() => updateFilter('')}
-                className={`px-4 py-2 rounded-lg ${!videoType ? 'bg-white text-black' : 'bg-zinc-800'}`}
+                className={`px-4 py-2 rounded-xl border transition-all ${!videoType ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-zinc-950 dark:border-white shadow-sm' : 'bg-white text-zinc-800 border-zinc-200 hover:bg-zinc-100 dark:bg-zinc-900 dark:text-zinc-200 dark:border-zinc-800 dark:hover:bg-zinc-800'}`}
                 >
                     todo
                 </button>
 
                 <button
                 onClick={() => updateFilter('videos')}
-                className={`px-4 py-2 rounded-lg ${videoType==='videos' ? 'bg-white text-black' : 'bg-zinc-800'}`}
+                className={`px-4 py-2 rounded-xl border transition-all ${videoType==='videos' ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-zinc-950 dark:border-white shadow-sm' : 'bg-white text-zinc-800 border-zinc-200 hover:bg-zinc-100 dark:bg-zinc-900 dark:text-zinc-200 dark:border-zinc-800 dark:hover:bg-zinc-800'}`}
                 >
                     videos largos
                 </button>
 
                 <button
                 onClick={() => updateFilter('shorts')}
-                className={`px-4 py-2 rounded-lg ${videoType==='shorts' ? 'bg-white text-black' : 'bg-zinc-800'}`}
+                className={`px-4 py-2 rounded-xl border transition-all ${videoType==='shorts' ? 'bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-zinc-950 dark:border-white shadow-sm' : 'bg-white text-zinc-800 border-zinc-200 hover:border-zinc-100 dark:bg-zinc-900 dark:text-zinc-200 dark:border-zinc-800 dark:hover:bg-zinc-800'}`}
                 >
                     shorts
                 </button>
                         </div>
 
                         {isLoading ? (
-                            <p>Cargando... </p>
-                        ) : (
-                            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+{[1, 2, 3, 4].map(n => (
+    <div key={n} className="aspect-video bg-zinc-200 dark:bg-zinc-800 animate-pulse rounded-xl" />
+))}
+</div>
+) : results.length > 0 ? (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10">
 {results?.map((video: Video) => (
     <VideoCard key={video.id} video={video} />
 ))}
         </div>
+                        ) : (
+ <div className="text-center py-24 text-zinc-500 dark:text-zinc-400 font-medium">
+no se encontraron resultados para tu busqueda.
+</div>                               
                         )}
 
                         {/* div invisible que dispara la siguiente pagina de resultados */}
-                        <div ref={loadMoreRef} className="h-10 w-full flex items-center justify-center">
-                            {isFetchingNextPage && <p className="text-blue-500 text-xs animate-pulse">Cargando...</p>}
+                        <div ref={loadMoreRef} className="h-14 w-full flex items-center justify-center mt-6">
+                            {isFetchingNextPage && <p className="text-indigo-600 dark:text-cyan-400 text-xs font-bold animate-pulse">Cargando...</p>}
+</div>
                         </div>
         </div>
     )

@@ -21,7 +21,7 @@ const reportRef= useRef<HTMLDivElement>(null);
 
 //enfocamos el panel al abrir para que resiba las teclas
 useEffect(() => {
-if(isOpen) return;
+if(!isOpen) return;
 
 const timer = setTimeout(() => {
 reportRef.current?.focus();
@@ -69,11 +69,11 @@ onClick={() => {
     reportRef.current?.focus();
 }}
 className={onlyIcon 
-?    "p-3 bg-gray-800/50 rounded-full hover:bg-red-500/50 transition-colors"
-: "flex items-center gap-2 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 rounded-full text-sm text-gray-300 font-medium transition"}
+?    "p-3 bg-zinc-100 hover:bg-red-50 dark:bg-zinc-900/60 dark:hover:bg-red-950/30 text-zinc-500 hover:text-red-600 dark:text-zinc-400 dark:hover:text-red-400 rounded-full transition-all"
+: "flex items-center gap-2 px-4 py-2 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 rounded-full text-xs text-zinc-700 dark:text-zinc-300 font-bold transition-all"}
 title={`reportar ${type === 'VIDEO' ? 'Video' : 'Usuario'}`}
 >
-    <Flag size={16} />
+    <Flag className={onlyIcon ? "" : "text-zinc-500 dark:text-zinc-400"} size={16} />
 {!onlyIcon && <span>reportar { type === 'VIDEO' ? 'Video' : 'Usuario'}</span> }
 </button>
 {/* modal para reportar */}
@@ -85,22 +85,22 @@ title={`reportar ${type === 'VIDEO' ? 'Video' : 'Usuario'}`}
     role="dialog"
     aria-labelledby="report_title" //soluciona el error de accesibilidad de el dialog
     aria-modal="true" //indica a los lectores de pantalla que el foco pertenece al modal
-    className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4"
+    className="fixed inset-0 bg-zinc-950/70 flex items-center justify-center z-50 p-4"
     >
-        <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 w-full max-w-md shadow-2xl text-white">
-            <h3 id="report_title" className="text-xl font-bold mb-4 flex items-center gap-2">
+        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 w-full max-w-md shadow-2xl text-zinc-900 dark:text-white">
+            <h3 id="report_title" className="text-xl font-black mb-5 flex items-center gap-2.5 tracking-tight">
 <Flag className="text-red-500" size={20} />
 reportar {type === 'VIDEO' ? 'Video' : 'Usuario'}
             </h3>
 
             <form onSubmit={handleReport} className="flex flex-col gap-4">
                 <div>
-                    <label className="block text-sm text-gray-400 mb-2">Selecciona el motivo del reporte</label>
+                    <label className="block text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">Selecciona el motivo del reporte</label>
 
 <select
 value={selectedReason}
 onChange={(e) => setSelectedReason(e.target.value)}
-className="w-full bg-gray-800 text-white p-3 rounded-lg border border-gray-700 focus:outline-none focus:border-red-500 text-sm"
+className="w-full bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-white p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-red-500 text-sm font-medium transition-all"
 >
     {PREDEFINED_REASONS.map((reason) =>(
         <option key={reason.value} value={reason.value}>{reason.label}</option>
@@ -109,17 +109,17 @@ className="w-full bg-gray-800 text-white p-3 rounded-lg border border-gray-700 f
                 </div>
 
 <div>
-    <label className="block text-sm text-gray-400 mb-2">descripcion detallada (opcional)</label>
+    <label className="block text-sm font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">descripcion detallada (opcional)</label>
     <textarea
     value={description}
     onChange={(e) => setDescription(e.target.value)}
     placeholder="proporciona mas contexto sobre el reporte"
     rows={3}
-    className="w-full bg-gray-800 text-white p-3 rounded-lg border border-gray-700 focus:outline-none focus:border-red-500 text-sm resize-none"
+    className="w-full bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-white p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 focus:outline-none focus:ring-2 focus:ring-red-500 text-xs resize-none transition-all placeholder:text-zinc-400"
     />
 </div>
 
-                <div className="flex justify-end gap-3 text-sm font-semibold">
+                <div className="flex justify-end gap-3 text-sm font-bold pt-2 border-t border-zinc-200 dark:border-zinc-800/80">
                  <button
                  type="button"
                  disabled={isSubmitting}
@@ -127,7 +127,7 @@ className="w-full bg-gray-800 text-white p-3 rounded-lg border border-gray-700 f
                     setIsOpen(false);
                 if(onActionComplete) onActionComplete();
             }}
-                 className="px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-lg transition"
+                 className="px-4 py-2.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 rounded-xl transition"
                  >
                     cancelar
                     </button>
@@ -135,7 +135,7 @@ className="w-full bg-gray-800 text-white p-3 rounded-lg border border-gray-700 f
                     <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-gray-600 rounded-lg transition"
+                    className="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white transition-all shadow-md shadow-red-600/10 disabled:bg-zinc-300 dark:disabled:bg-zinc-800 rounded-xl"
                     >
                         {isSubmitting ? 'enviando...' : 'enviar reporte'}
                     </button>

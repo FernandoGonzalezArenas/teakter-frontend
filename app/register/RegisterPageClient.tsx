@@ -49,7 +49,9 @@ if (emailError) {
 if(!isEmailValid) return;
 
         const success= await register(form);
-        if(success) alert("usuario creado, ahora puedes iniciar sesion.");
+        if(success) {
+            alert("registro exitoso, te hemos enviado un correo de confirmacion, porfavor revisa tu bandeja de entrada de correo para confirmar.");
+        }
     }
 
     return (

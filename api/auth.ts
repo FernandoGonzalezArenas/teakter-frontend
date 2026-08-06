@@ -22,4 +22,9 @@ refresh: (data: RefreshTokenRequest) =>
 
 logout: (data: RefreshTokenRequest) =>
     apiClient.post<string>('/auth/logout', data),
+
+verifyAccount: (token: string) =>
+    publicApi.post<string>(`/verify?token=${token}`),
+
 }
+

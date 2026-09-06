@@ -1,5 +1,6 @@
 'use client'
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
+import Hls from "hls.js";
 import { VideoPlayback } from "@/types/video";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { videoApi } from "@/api/video";
@@ -30,6 +31,70 @@ const [isMuted, setIsMuted ] = useState(false);
 const [progress, setProgress] = useState(0);
 const [duration, setDuration ]= useState(video.duration || 0);
 const { isOwner } = useAuth();
+const [errorState, setErrorState]=useState(false);
+const [retryKey, setRetryKey]= useState(0);
+
+//efecto para HLS de el manifiesto .m3u8
+useEffect(() => {
+console.log("entrando a el useEfect para HLS");
+
+    const videoElement=videoRef.current;
+    if(!videoElement || !video.videoUrl) return;
+console.log("la URL es: ", video.videoUrl);
+
+  let hls: Hls | null = null;
+  
+if (Hls.isSupported()) {
+    console.log("entrando a el if de hls soportado, donde deveria estar chrome con hls.js y la URL: ", video.videoUrl);
+    hls=new Hls({
+        //numero de reintentos para errores de el manifiesto (.m3u8)
+        manifestLoadingMaxRetry: 4,
+        //limite de reintentos para errores de carga de segmentos (.ts)
+        levelLoadingMaxRetry: 4,
+//limite de reintentos para licencias / claves de fracmento
+fragLoadingMaxRetry: 4,
+//opcional: tiempo de espera para el primer reintento
+manifestLoadingRetryDelay:1000,
+  enableWorker: true,
+  lowLatencyMode: true,
+  backBufferLength: 90      
+  });
+    hls.loadSource(video.videoUrl);
+    hls.attachMedia(videoElement);
+
+//manejo basico de errores de red o medios
+hls.on(Hls.Events.ERROR, (event, data) => {
+    if (data.fatal) {
+        switch (data.type) {
+            case Hls.ErrorTypes.NETWORK_ERROR:
+console.error('error fatal, se agotaron los reintentos para el video: ', data);
+setErrorState(true);
+hls?.destroy();
+            break;
+case Hls.ErrorTypes.MEDIA_ERROR:
+    console.warn('Error de media, intentando recuperar...');
+    hls?.recoverMediaError();
+    break;        
+            default:
+                setErrorState(true);
+hls?.destroy();
+            break;
+        }
+    }
+});
+} else   if (videoElement.canPlayType('application/vnd.apple.mpegurl')) {
+    console.log("entrando al else para el navegador safari con HLS y la URL: ", video.videoUrl);
+    videoElement.src = video.videoUrl;
+  } 
+
+  return() => {
+    if (hls) {
+        hls.detachMedia();
+        hls.destroy();
+    }
+    setErrorState(false);
+  }
+}, [video.videoUrl, retryKey]);
 
 useEffect(() => {
 const timer = setTimeout(() => {
@@ -82,7 +147,7 @@ onSuccess: () => {
 });
 
 //funcion para play / pause
-const togglePlay = () => {
+const togglePlay = useCallback(() => {
 if (videoRef.current) {
     if (videoRef.current.paused) {
         videoRef.current.play().catch(() => {});
@@ -92,7 +157,7 @@ if (videoRef.current) {
         setIsPlaying(false);
     }
 }
-}
+}, []);
 
 //actualizar barra de progreso
 const handleTimeUpdate = () => {
@@ -105,11 +170,11 @@ const handleLoadedMetadata = () => {
 if(videoRef.current) setDuration(videoRef.current.duration);
 };
 
-const handleSec = (seconds: number) => {
+const handleSec = useCallback((seconds: number) => {
     if (videoRef.current) {
         videoRef.current.currentTime+=seconds;
     }
-}
+}, []);
 
 useEffect(() =>{
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -137,7 +202,7 @@ togglePlay();
         window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
 
-}, []);
+}, [handleSec, togglePlay]);
 
 return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50 pb-20 transition-colors duration-300">
@@ -151,8 +216,20 @@ return (
     aria-label={video.title}
     tabIndex={0}
 >
+
+{errorState ? (
+<div className="flex flex-col items-center justify-center h-full text-white">
+<p>Ocurrio un error al cargar el video...</p>
+<button onClick={() => {
+    setErrorState(false);
+    setRetryKey(prev => prev+1);
+    }}
+     className="mt-2 text-indigo-400 underline">
+    Reintentar
+</button>
+</div>
+) : (
             <video
-            src={video.videoUrl}
             className="w-full h-full cursor-pointer"
             ref={videoRef}
             onClick={togglePlay}
@@ -162,6 +239,7 @@ return (
             autoPlay
             playsInline
             />
+)}
 
 {/* controles personalizados */}
             <div className="absolute bottom-0 left-0 right-0 bg-linear-to-t from-black/90 to-transparent p-4 opacity-100 transition-opacity">
@@ -170,7 +248,7 @@ return (
 <div className="w-full h-1 bg-zinc-600 mb-4 rounded-full overflow-hidden">
     <div
     className="h-full bg-indigo-500 dark:bg-cyan-400 transition-all duration-100"
-    style={{width: `${video.duration > 0 ? (progress / video.duration)* 100 : 0}%` }}
+    style={{width: `${duration > 0 ? (progress / duration)* 100 : 0}%` }}
     role="progressbar"
     aria-label="progreso de el video"
     aria-valuenow={Math.floor(progress)}

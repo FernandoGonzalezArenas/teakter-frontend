@@ -67,20 +67,6 @@ useEffect(() => {
         if (nextVideo) {
             //precargamos la ruta de el siguiente video
             router.prefetch(`/watch/${nextVideo.id}?type=${videoType}`);
-
-//precarga el archivo de video en la cache de el navegador
-const link=document.createElement('link');
-link.rel='prefetch';
-link.as='video';
-link.href=nextVideo.videoUrl;
-document.head.appendChild(link);
-
-            //eliminar el elemento link cuando el componente se desmonte o el ID cambie
-            return () => {
-                if (document.head.contains(link)) {
-                    document.head.removeChild(link);
-                }
-            }
         }
     }
 }, [videos, videoId, router, videoType]);

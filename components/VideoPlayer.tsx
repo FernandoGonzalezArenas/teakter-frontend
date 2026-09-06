@@ -1,5 +1,6 @@
     'use client'
-    import { useEffect, useRef, useState } from "react";
+    import { useCallback, useEffect, useRef, useState } from "react";
+    import Hls from "hls.js";
     import { VideoPlayback } from "@/types/video";
     import { Heart, MessageCircle, Share2, User } from "lucide-react";
 import CommentsPanel from "./CommentsPanel";
@@ -28,6 +29,68 @@ const [showComments, setShowComments] = useState(false);
 const queryClient = useQueryClient();
 const router = useRouter();
 const { isOwner} = useAuth();
+const [errorState, setErrorState]=useState(false);
+
+//efecto HLS, carga el manifiesto .m3u8 en el elemento video
+useEffect(() => {
+    const videoElement=videoRef.current;
+    if(!videoElement || !video.videoUrl) return;
+
+    let hls: Hls | null = null;
+
+if(Hls.isSupported()) {
+//Chrome, Firefox, Edge en PC y Android
+hls=new Hls({
+    //limite de reintentos para error de carga de manifiestos (.m3u8)
+    manifestLoadingMaxRetry: 4,
+    //limite de reintentos para error de carga de segmentos (.ts)
+    levelLoadingMaxRetry: 4,
+    //limite de reintentos para licensias / claves de fracmentos
+    fragLoadingMaxRetry: 4,
+//opcional: tiempo de espera antes de el primer reintento (en milisegundos ms)
+manifestLoadingRetryDelay: 1000,
+
+    enableWorker: true,
+lowLatencyMode: true,
+backBufferLength: 90
+ });
+hls.loadSource(video.videoUrl);
+hls.attachMedia(videoElement);
+
+//manejo basico de errores de red o medios
+hls.on(Hls.Events.ERROR, (event, data) => {
+    if (data.fatal) {
+        switch (data.type) {
+            case Hls.ErrorTypes.NETWORK_ERROR:
+console.error('Error de red fatal, se agotaron los reintentos automaticos:', data);
+setErrorState(true);
+hls?.destroy();
+            break;
+        case Hls.ErrorTypes.MEDIA_ERROR:
+            console.warn("Error de media, intentando recuperar...");
+            hls?.recoverMediaError();
+            break;
+            default:
+                setErrorState(true);
+                hls?.destroy();
+                break;
+        }
+    }
+});
+    } else     if (videoElement.canPlayType('application/vnd.apple.mpegurl')) {
+        //safari / iOS reproduce contenido m3u8 nativamente
+        videoElement.src = video.videoUrl;
+    } 
+
+    return() => {
+        if (hls) {
+            hls.detachMedia();
+            hls.destroy();
+        }
+        setErrorState(false);
+    }
+}, [video.videoUrl]);
+
 
 useEffect(() => {
     const timer = setTimeout(() => {
@@ -71,11 +134,11 @@ const {data: autor} = useQuery({
 const isMyVideo = isOwner(video.userId);
 
 //usar flechas laterales para atrasar o adelantar el video
-const handleSec = (seconds: number) =>{
+const handleSec = useCallback((seconds: number) =>{
     if (videoRef.current) {
         videoRef.current.currentTime+=seconds;
     }
-}
+}, []);
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -132,7 +195,7 @@ videoRef.current.play().catch(() => {}); // Evita el error de "Uncaught (in prom
         return() => {
             window.removeEventListener("keydown", handleKeyDown);
         }
-    }, [onNext, onPrev, showComments, router]);
+    }, [onNext, onPrev, showComments, router, handleSec]);
 
     return(
         <div className="relative h-screen w-full bg-zinc-950 flex items-center justify-center overflow-hidden outline-none"
@@ -143,9 +206,16 @@ videoRef.current.play().catch(() => {}); // Evita el error de "Uncaught (in prom
         tabIndex={0} //muy importante
         >
             {/* contenedor de el video */}
+            {errorState ? (
+<div className="flex flex-col items-center justify-center h-full text-white">
+<p>Ocurrio un error al cargar el video...</p>
+<button onClick={() => setErrorState(false)} className="mt-2 text-indigo-400 underline">
+    Reintentar
+</button>
+</div>
+            ) : (
             <video
             ref={videoRef}
-            src={video.videoUrl}
             className="h-full w-auto max-w-full bg-black"
             aria-hidden="true" //evitamos repeticion de texto
             autoPlay
@@ -154,6 +224,7 @@ videoRef.current.play().catch(() => {}); // Evita el error de "Uncaught (in prom
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
             />
+            )}
 
 {/* controles adicionales para accesibilidad si fueran necesarios */}
 <div className="sr-only">

@@ -20,10 +20,15 @@ const getVideoDuration = (file: File): Promise<number> => {
         const video= document.createElement('video');
         video.preload = 'metadata';
         video.onloadedmetadata = () => {
-            window.URL.revokeObjectURL(video.src);
-            resolve(video.duration); //duracion en segundos
+            const duration=video.duration;
+URL.revokeObjectURL(video.src);
+            resolve(duration); //duracion en segundos
         }
-        video.onerror = () => reject("error al cargar los metadatos del video");
+        video.onerror = () => {
+            URL.revokeObjectURL(video.src);
+            reject("error al cargar los metadatos del video");
+        }
+
         video.src = URL.createObjectURL(file);
     });
 }
@@ -36,24 +41,28 @@ const handleUpload = async (e: React.FormEvent) => {
     setIsUploading(true);
     try {
 //se obtienen las 2 URL firmadas (video y miniatura)
-const videoData = await videoApi.getUploadUrl(videoFile.name);
-const thumbData = await videoApi.getThumbUploadUrl(thumbFile.name);
+const [videoData, thumbData, durationFloat] = await Promise.all([
+    videoApi.getUploadUrl(videoFile.name),
+    videoApi.getThumbUploadUrl(thumbFile.name),
+    getVideoDuration(videoFile)
+]);
 
 //subir archivos directo a minio con fetch nativo porque axios a veces agrega headers que rompen la firma
-await fetch(videoData.uploadUrl, {
+await Promise.all([
+    fetch(videoData.uploadUrl, {
     method: 'PUT',
     body: videoFile,
     headers: {'Content-Type': videoFile.type}
-});
+}),
 
-await fetch(thumbData.uploadUrl, {
+fetch(thumbData.uploadUrl, {
     method: 'PUT',
     body: thumbFile,
     headers: { 'Content-Type': thumbFile.type}
-});
+})
+]);
 
 //obtener la duracion de el video
-const durationFloat = await getVideoDuration(videoFile);
 const duration=Math.round(durationFloat);
 
 //guardar metadatos en la base de datos
@@ -68,9 +77,9 @@ await videoApi.saveMetadata({
 alert("video subido con exito");
 router.push("/");
     }catch(error){
-console.error(error);
-alert("error al subir el video");
-} finally {
+console.error("Error durante el flujo de subida:", error);
+            alert("Error al subir el video");
+        } finally {
     setIsUploading(false);
 }
 }

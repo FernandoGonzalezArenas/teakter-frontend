@@ -60,6 +60,14 @@ if (totalComments === 0 && !isLoading) {
     return <p className="text-zinc-500 dark:text-zinc-400 text-center py-10 text-sm font-medium">se el primero en comentar...</p>;
 }
 
+const parseUtcDate = (dateStr: string) =>{
+if(!dateStr) return '';
+const formattedStr= dateStr.endsWith('Z') ? dateStr : `${dateStr}Z`;
+return new Date(formattedStr).toLocaleString();
+};
+
+console.log('objeto de el primer comentario: ', interactions[0]);
+
 return (    
             <div ref={containerRef} className="flex-1 overflow-y-auto p-4 space-y-4">
 
@@ -69,7 +77,7 @@ return (
                     <article key={c.id} className="flex flex-col border-b border-zinc-200 dark:border-zinc-800/60 pb-3 last:border-0">
                         <div className="flex items-baseline justify-between gap-2 mb-1">
                         <h4 className="text-zinc-900 dark:text-zinc-100 text-sm font-bold">{c.usernameAuthor}</h4>
-                        <span className="text-zinc-400 dark:text-zinc-500 text-[10px]">{new Date(c.createdAt).toLocaleString()}</span>
+                        <span className="text-zinc-400 dark:text-zinc-500 text-[10px]">{parseUtcDate(c.createdAt)}</span>
 </div>
                         <p className="text-zinc-700 dark:text-zinc-300 text-sm leading-relaxed whitespace-pre-wrap">{c.content}</p>
     </article>

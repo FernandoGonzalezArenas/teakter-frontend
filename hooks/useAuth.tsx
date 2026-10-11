@@ -1,16 +1,11 @@
-/*
-aqui se guardan los tokens en el almacenamiento local de el frontend
-*/
-
 'use client'
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
 import { authApi } from "../api/auth";
-import { RegisterRequest, LoginRequest, CustomJwtPayload } from "../types/auth";
+import { RegisterRequest, LoginRequest, UserData } from "../types/auth";
 import axios from "axios";
-import { jwtDecode } from "jwt-decode";
 
 interface AuthContextType {
-    user: CustomJwtPayload | null;
+    user: UserData | null;
     isLoading: boolean;
     error: string | null;
     login: (data: LoginRequest) => Promise<boolean>;
@@ -23,54 +18,39 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 //este es el provedor que envolvera toda la aplicacion
 export function AuthProvider({ children }: {children: ReactNode}) {
-    const [isLoading, setIsLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-const [user, setUser ] = useState<CustomJwtPayload | null>(null);
+const [user, setUser ] = useState<UserData | null>(null);
 
-const logout = useCallback(() => {
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
-    setUser(null);
+const fetchCurrentUser = useCallback(async () => {
+    try{
+//        console.log('obteniendo los datos de el usuario en useAuth despues de iniciar sesion');
+const response = await authApi.me();
+//console.log('datos obtenidos: ', response.data);
+setUser(response.data);
+    } catch(err: unknown){
+        if(axios.isAxiosError(err) && err.response?.status === 401){
+        console.log('no hay sesion activa');
+        } else {
+console.warn('ocurrio un error inesperado al consultar la sesion: ', err);
+        }
+    } finally {
+        setIsLoading(false);
+    }
 }, []);
 
-//funcion para decodificar y validar el token
-const decodeAndSetUser = useCallback((token: string) => {
-try {
-const decoded = jwtDecode<CustomJwtPayload>(token);
-
-//verificamos expiracion
-if (decoded.exp*1000 < Date.now()) {
-    logout();
-    return null;
-}
-
-setUser(decoded);
-return decoded;
-}catch {
-    setUser(null);
-    return null;
-}
-}, [logout]);
-
-//al cargar la app revisamos si hay un token valido
 useEffect(() => {
-const token = localStorage.getItem('accessToken');
-if (token) {
-    decodeAndSetUser(token);
-}
-}, [decodeAndSetUser]);
+fetchCurrentUser();
+}, [fetchCurrentUser]);
 
     const login = async(data: LoginRequest) => {
         setIsLoading(true);
         setError(null);
         try {
-            const response = await authApi.login(data);
-            //guardamos los tokens obtenidos con el login en LocalStorage
-            localStorage.setItem('accessToken', response.data.accessToken);
-            localStorage.setItem('refreshToken', response.data.refreshToken);
-
-            //decodificamos el token inmediatamente para que la app sepa la identidad de el usuario
-            decodeAndSetUser(response.data.accessToken);
+//            console.log('iniciando sesion en useAuth frontend');
+            await authApi.login(data);
+//            console.log('sesion iniciada, ahora se obtendran los datos de el usuario autenticado');
+await fetchCurrentUser();
             return true;
     }catch(err: unknown){
         if(axios.isAxiosError(err)){
@@ -83,6 +63,16 @@ return false;
 setIsLoading(false);
     }
     };
+
+    const logout = async() => {
+try{
+    await authApi.logout();
+} catch {
+//manejar el error silenciosamente si falla el logout en red
+} finally {
+    setUser(null);
+}
+};
 
 const register = async(data: RegisterRequest) => {
  setIsLoading(true);
@@ -109,7 +99,9 @@ setIsLoading(false);
 };
 
 const isOwner = (resourceUserId: string | number) => {
-return user?.userId === String(resourceUserId);
+if(!user || user.userId === undefined || user.userId === null) return false;
+
+return String(user?.userId )=== String(resourceUserId);
 };
 
 return ( 

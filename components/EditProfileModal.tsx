@@ -32,12 +32,14 @@ let finalImageUrl = perfil.profilePictureUrl;
 
 if(selectedFile){
     const profileUpload = await userApi.uploadUrlProfile(selectedFile.name);
+//    console.log('datos para la subida de la foto de perfil: ', profileUpload);
     await fetch(profileUpload.uploadUrl, {
         method: 'PUT',
         body: selectedFile,
         headers: {'Content-Type': selectedFile.type}
     }) 
 finalImageUrl = profileUpload.filename;
+//console.log('foto subida con exito a AWS');
 }
 //actualizar los datos de el perfil
 await userApi.updateProfile({
@@ -46,6 +48,7 @@ profilePictureUrl: finalImageUrl,
 privacyLikes,
 privacySubs
 });
+//console.log('datos de el perfil actualizados con exito');
 
 //refrescar datos y cerrar el modal de edicion
 queryClient.invalidateQueries({ queryKey: ['user', perfil.id] });

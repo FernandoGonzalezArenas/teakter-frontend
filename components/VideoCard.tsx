@@ -31,6 +31,35 @@ return `${h}${m}${s}`;
 
 const videoType = video.duration < 60 ? 'shorts' : 'videos';
 
+const timeAgo= (dateString: string): string => {
+const date=new Date(dateString);
+const now=new Date();
+const seconds= Math.floor((now.getTime() - date.getTime())/1000);
+
+//evitar valores negativos por desincronizaciones leves de el reloj
+if(seconds < 5) return "hace un momento";
+
+const intervals: {[key: string]: number} = {
+    año: 31536000,
+    mes: 2592000,
+    semana: 604800,
+    dia: 86400,
+    hora:3600,
+    minuto: 60,
+    segundo: 1,
+};
+
+for(const [unit, secondsInUnit] of Object.entries(intervals)){
+    const value= Math.floor(seconds / secondsInUnit);
+    if (value >= 1) {
+        if(unit === "mes") return `hace ${value} ${value === 1 ? "mes" : "meses"}`;
+        const plural = value === 1 ? "" : "s";
+        return `hace ${value} ${unit}${plural}`;
+    }
+}
+return "hace un momento";
+};
+
 return (
     <div className="flex flex-col w-full gap-3 bg-transparent text-zinc-900 dark:text-zinc-100 transition-colors">
     <Link href={`/watch/${video.id}?type=${videoType}`} className="group block">
@@ -46,7 +75,9 @@ return (
     <div className="mt-2">
         <h3 className="font-semibold text-zinc-900 dark:text-white line-clamp-2 leading-snug group-hover:text-indigo-600 dark:group-hover:text-cyan-400 transition-colors">
             {video.title} 
-            <span className="text-zinc-500 dark:text-zinc-400 text-xs ml-2 font-mono bg-zinc-200/60 dark:bg-zinc-800 px-1.5 py-0.5 rounded">{handleDuration(video.duration)}</span></h3>
+            <span className="text-zinc-500 dark:text-zinc-400 text-xs ml-2 font-mono bg-zinc-200/60 dark:bg-zinc-800 px-1.5 py-0.5 rounded">{handleDuration(video.duration)}</span>
+            <span className="text-zinc-500 dark:text-zinc-400 text-xs ml-2 font-mono bg-zinc-200/60 dark:bg-zinc-800 px-1.5 py-0.5 rounded">{timeAgo(video.createdAt)}</span>
+                        </h3>
         </div>     
     </Link>
 

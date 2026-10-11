@@ -6,6 +6,7 @@ formulario de subida de archivos.
 import { useState } from "react";
 import { videoApi } from "@/api/video";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function UploadPageClient() {
     const [title, setTitle] = useState("");
@@ -14,6 +15,7 @@ export default function UploadPageClient() {
     const [thumbFile, setThumbFile] = useState<File | null>(null);
     const [isUploading, setIsUploading] = useState(false);
     const router = useRouter();
+    const { user } = useAuth();
 
 const getVideoDuration = (file: File): Promise<number> => {
     return new Promise((resolve, reject) => {
@@ -41,13 +43,16 @@ const handleUpload = async (e: React.FormEvent) => {
     setIsUploading(true);
     try {
 //se obtienen las 2 URL firmadas (video y miniatura)
+console.log('obteniendo las URLs firmadas de subida de el video');
 const [videoData, thumbData, durationFloat] = await Promise.all([
     videoApi.getUploadUrl(videoFile.name),
     videoApi.getThumbUploadUrl(thumbFile.name),
     getVideoDuration(videoFile)
 ]);
+console.log('URLs firmadas de subida y duracion de el video obtenidos');
 
-//subir archivos directo a minio con fetch nativo porque axios a veces agrega headers que rompen la firma
+//subir archivos directo a minio o AWS S3 con fetch nativo porque axios a veces agrega headers que rompen la firma
+console.log('iniciando la subida de el video y miniatura a AWS');
 await Promise.all([
     fetch(videoData.uploadUrl, {
     method: 'PUT',
@@ -61,6 +66,7 @@ fetch(thumbData.uploadUrl, {
     headers: { 'Content-Type': thumbFile.type}
 })
 ]);
+console.log('video y miniatura subidos a AWS');
 
 //obtener la duracion de el video
 const duration=Math.round(durationFloat);
@@ -73,9 +79,10 @@ await videoApi.saveMetadata({
     filename: videoData.finalFileName,
     thumbnailUrl: thumbData.finalFileName
 });
+console.log('datos guardados en la base de datos de el video y miniatura subidos a AWS');
 
-alert("video subido con exito");
-router.push("/");
+alert("video subido con exito. tu video se esta procesando y estara disponible en unos momentos");
+router.push(`/profile/${user?.userId}`);
     }catch(error){
 console.error("Error durante el flujo de subida:", error);
             alert("Error al subir el video");

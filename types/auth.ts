@@ -28,6 +28,13 @@ export interface AuthResponse {
     refreshToken: string;
 }
 
+export interface UserData {
+username: string;
+userId: number;
+role: string;
+email: string;    
+}
+
 export interface CustomJwtPayload {
     sub: string;
     userId: string;

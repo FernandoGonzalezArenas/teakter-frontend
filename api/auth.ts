@@ -2,29 +2,26 @@
 servicio para el AuthController, conecta los endpoints de el backend con el frontend
 */
 
-import axios from "axios";
 import apiClient from "./client";
-import { RegisterRequest, LoginRequest, RefreshTokenRequest, AuthResponse } from '../types/auth';
-
-const publicApi = axios.create({
-    baseURL: 'http://localhost:8080/auth',
-})
+import { RegisterRequest, LoginRequest, AuthResponse } from '../types/auth';
 
 export const authApi = {
 register: (data: RegisterRequest) =>
-    publicApi.post<string>('/register', data),
+    apiClient.post<string>('/auth/register', data),
 
 login: (data: LoginRequest) =>
-    publicApi.post<AuthResponse>('/login', data),
+    apiClient.post<AuthResponse>('/auth/login', data),
 
-refresh: (data: RefreshTokenRequest) =>
-    apiClient.post<AuthResponse>('/auth/refresh', data),
+refresh: () =>
+    apiClient.post<AuthResponse>('/auth/refresh'),
 
-logout: (data: RefreshTokenRequest) =>
-    apiClient.post<string>('/auth/logout', data),
+logout: () =>
+    apiClient.post<string>('/auth/logout'),
+
+me: () =>
+    apiClient.get('/auth/me'),
 
 verifyAccount: (token: string) =>
-    publicApi.post<string>(`/verify?token=${token}`),
+    apiClient.post<string>(`/auth/verify?token=${token}`),
 
-}
-
+};

@@ -9,6 +9,7 @@ export interface Video {
     duration: number;
     videoUrl: string;
     thumbnailUrl: string;
+    status: string;
     createdAt: string;
 }
 
@@ -26,6 +27,7 @@ export interface VideoPlayback {
     duration: number;
     videoUrl: string;
     thumbnailUrl: string;
+    status: string;
     createdAt: string;
 }
 

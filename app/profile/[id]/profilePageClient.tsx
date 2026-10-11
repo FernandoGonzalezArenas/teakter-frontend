@@ -22,13 +22,14 @@ const isMyProfile =!!user ? isOwner(userId) : false;
 const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 const loadMoreRef = useRef<HTMLDivElement>(null);
 
-console.log(`identificador de el perfil solicitado = ${userId}\nperfil propio o anonimo = ${isMyProfile}`);
+//console.log(`identificador de el perfil solicitado = ${userId}\nperfil propio = ${isMyProfile}`);
 
 //obtener los datos de el usuario
 const {data: perfil, isLoading: loadingUser } = useQuery({
     queryKey: ['user', userId],
     queryFn: () => userApi.getProfile(userId),
 });
+//console.log('URL de la foto de perfil:\n', perfil?.profilePictureUrl);
 
 //obtener videos de el usuario
 const { data: infiniteData, 

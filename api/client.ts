@@ -1,9 +1,8 @@
 /*
-interseptor de peticiones para que el token se adjunte automaticamente a las nuevas solicitudes una vez hecho el login
+client.ts
 */
 
 import axios from 'axios';
-import { authApi } from './auth';
 
 //definimos la url principal de acceso al backend
 const API_BASE_URL = 'http://localhost:8080';
@@ -13,67 +12,49 @@ const apiClient = axios.create({
     headers: {
         'Content-type':'application/json',
     },
+    withCredentials: true,
 })
 
 //interseptor para el token
-apiClient.interceptors.request.use((config) => {
-const token= localStorage.getItem('accessToken');
-if(token&&config.headers) {
-    config.headers.Authorization = `Bearer ${token}`;
-}
-return config;
-})
-
-apiClient.interceptors.response.use(
-
-(responsse) => responsse, //si la respuesta es 200 no se hace nada
+apiClient.interceptors.response.use((response) => response, 
 async (error) => {
-    const originalRequest=error.config;
+const originalRequest= error.config;
+if(!error.response) {
+return Promise.reject(error);
+}
 
-//si fayo el logout con 401 no intentamos refrescar, limmpeamos y redirigimos
-if (originalRequest.url.includes('/auth/logout')) {
-    localStorage.clear();
-    if(typeof window !== 'undefined') window.location.href ='/login';
+//evitar bucles en endpoints que no deben intentar refrescar el token
+const isAuthEndpoint =
+originalRequest?.url?.includes('/auth/login') ||
+originalRequest?.url?.includes('/auth/register') ||
+originalRequest?.url?.includes('/auth/logout') ||
+originalRequest?.url?.includes('/auth/refresh') ||
+originalRequest?.url?.includes('/auth/me');
+
+if (isAuthEndpoint) {
     return Promise.reject(error);
 }
 
-    //si el error es 401 y no hemos intentado refrescar ya
-    if(error.response?.status === 401 && !originalRequest.url.includes('/auth/refresh') && !originalRequest._retry){
-        originalRequest._retry=true;
 
-        try{
-//tomamos el refreshToken de el localStorage
-const storedRefreshToken=localStorage.getItem('refreshToken');
+//si resibimos un 401 y no hemos intentado refrescar el token en esta peticion
+if (error.response.status === 401 && !originalRequest._retry) {
+//    console.log('se obtubo un 401 y aun no se intenta refrescar el token');
+    originalRequest._retry=true;
 
-if(!storedRefreshToken){
-    throw new Error('no hay refresh token')
-}
-
-//se llama a refresh en el microservicio de auth
-const { data } = await authApi.refresh({refreshToken: storedRefreshToken});
-
-//guardamos los nuevos tokens
-localStorage.setItem('accessToken', data.accessToken);
-localStorage.setItem('refreshToken', data.refreshToken);
-
-//actualizamos el header de la peticion original y la reintentamos
-originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
-return apiClient(originalRequest);
-        }catch(refreshError){
-//si el refreshToken tambien expiro se cierra la sesion
-localStorage.removeItem('accessToken');
-localStorage.removeItem('refreshToken');
-window.location.href = '/login';
-return Promise.reject(refreshError);
+    try{
+        //la cookie refreshToken viaja automaticamente hacia /authh/refresh
+//        console.log('refrescando tokens y se adjuntan automaticamente a la cookie');
+        await apiClient.post('/auth/refresh');
+//console.log('token refrescado y cookie actualizada');
+        //reintentamos la peticion original (ahora la cookie accessToken estara actualizada)
+        return apiClient(originalRequest);
+    } catch(refreshError) {
+        if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
+            window.location.href='/login';
         }
+        return Promise.reject(refreshError);
     }
-
-//si faya el refresh o cualquier otra cosa despues de el reintento
-if (error.response?.status === 401) {
-    localStorage.clear();
-    if(typeof window!== 'undefined') window.location.href = '/login';
 }
-
 return Promise.reject(error);
 })
 

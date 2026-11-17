@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import CommentsList from "./CommentsList";
 
 interface Props {
-    videoId: number;
+    videoId: string;
     onClose: () => void;
 }
 

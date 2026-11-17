@@ -3,7 +3,7 @@ import { ReportType, auditorDto, ReportDetail, reportCreateDto } from "@/types/a
 
 export const adminApi = {
 //crear un reporte
-createReport: async (type: ReportType, targetId: number | string, data: reportCreateDto) =>{
+createReport: async (type: ReportType, targetId: string, data: reportCreateDto) =>{
         await apiClient.post<string>(`/admin/reports/${type}/${targetId}`, data);
 },
 
@@ -12,15 +12,15 @@ getPendingReports: async () => {
     return response.data;
 },
 
-dismissReport: async (targetId: number, type: ReportType) => {
+dismissReport: async (targetId: string, type: ReportType) => {
    await apiClient.patch<string>(`/admin/reports/${targetId}/dismiss?type=${type}`);
 },
 
-deleteVideo: async (videoId: number, data: auditorDto) => {
+deleteVideo: async (videoId: string, data: auditorDto) => {
     await apiClient.delete<string>(`/admin/videos/${videoId}`, { data });
 },
 
-banUser: async (userId: number, data: auditorDto) => {
+banUser: async (userId: string, data: auditorDto) => {
 await apiClient.delete<string>(`/admin/users/${userId}`, { data });
 }
 

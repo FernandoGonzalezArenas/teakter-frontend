@@ -3,9 +3,16 @@ import { user, uploadUrlResponse } from "@/types/user";
 
 export const userApi = {
     //obtener un perfil
-    getProfile: async (id: number) => {
+    getProfile: async (id: string) => {
+        try{
         const response = await apiClient.get<user>(`/users/${id}`);
         return response.data;
+        } catch(error: any){
+            if (error.response?.status===404) {
+                return null;
+            }
+            throw error; //se propagan otros errores reales de red o servidor
+        }
     },
 
     //actualizar el perfil

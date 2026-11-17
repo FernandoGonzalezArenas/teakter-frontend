@@ -3,7 +3,7 @@ import { videoApi } from "@/api/video";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef } from "react";
 
-export default function CommentsList({videoId}: {videoId: number}) {
+export default function CommentsList({videoId}: {videoId: string}) {
     const loadMoreRef = useRef<HTMLDivElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -65,8 +65,6 @@ if(!dateStr) return '';
 const formattedStr= dateStr.endsWith('Z') ? dateStr : `${dateStr}Z`;
 return new Date(formattedStr).toLocaleString();
 };
-
-console.log('objeto de el primer comentario: ', interactions[0]);
 
 return (    
             <div ref={containerRef} className="flex-1 overflow-y-auto p-4 space-y-4">

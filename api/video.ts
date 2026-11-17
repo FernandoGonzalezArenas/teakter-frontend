@@ -2,16 +2,16 @@ import apiClient from "./client";
 import { Video, Page, Interactions, VideoPlayback, UpluadUrlResponse } from "@/types/video";
 
 export const videoApi = {
-getShortsFeed: async (lastId?: number) => {
+getShortsFeed: async (lastCreatedAt?: string) => {
     const response = await apiClient.get<Video[]>('/videos/shorts-feed', {
-        params: {lastId, limit: 10}
+        params: {lastCreatedAt, limit: 10}
     });
     return response.data;
 },
 
-getLongsFeed: async (lastId?: number) => {
+getLongsFeed: async (lastCreatedAt?: string) => {
     const response = await apiClient.get<Video[]>('/videos/long-feed', {
-        params: {lastId, limit: 10}
+        params: {lastCreatedAt, limit: 10}
     });
     return response.data;
 },
@@ -23,12 +23,12 @@ search: async (keyword: string, type?: string, page?: number) => {
     return response.data;
 },
 
-getPlaybackInfo: async(videoId: number) => {
+getPlaybackInfo: async(videoId: string) => {
 const response= await apiClient.get<VideoPlayback>(`/videos/${videoId}/play`);
 return response.data;
 },
 
-getInteractions: async (videoId: number, lastId?: number) => {
+getInteractions: async (videoId: string, lastId?: number) => {
     const response= await apiClient.get<Interactions>(`/videos/interactions/${videoId}`, {
         params: {lastId, limit: 10}
     });
@@ -58,23 +58,23 @@ saveMetadata: async(data: { title: string, description: string, duration: number
 },
 
 //obtener los videos subidos por el usuario
-getVideosByUser: async (userId: number, lastId?: number) => {
+getVideosByUser: async (userId: string, lastCreatedAt?: string) => {
     const response = await apiClient.get<Video[]>(`/videos/${userId}`, {
-        params: {lastId, limit: 10}
+        params: {lastCreatedAt, limit: 10}
     });
     return response.data;
 },
 
-getLikedVideos: async (userId: number, lastId?: number) => {
+getLikedVideos: async (userId: string, lastCreatedAt?: string) => {
     const response = await apiClient.get<Video[]>(`/videos/list-likes/${userId}`, {
-        params: {lastId, limit: 10}
+        params: {lastCreatedAt, limit: 10}
     });
     return response.data;
 },
 
-getSubsChannelVideos: async (userId: number, lastId?: number) => {
+getSubsChannelVideos: async (userId: string, lastCreatedAt?: string) => {
     const response = await apiClient.get<Video[]>(`/videos/my-feed-subs/${userId}`, {
-        params: {lastId, limit: 10}
+        params: {lastCreatedAt, limit: 10}
     });
     return response.data;
 }

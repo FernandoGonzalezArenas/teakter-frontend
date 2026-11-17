@@ -11,7 +11,7 @@ import Link from "next/link";
 
 export default function LikedVideosPageClient () {
     const { id } = useParams();
-    const userId = Number(id);
+    const userId = String(id);
     const { isOwner } = useAuth();
     const isMyProfile = isOwner(userId);
     const loadMoreRef = useRef<HTMLDivElement>(null);
@@ -32,11 +32,11 @@ queryFn: () => userApi.getProfile(userId)
  } = useInfiniteQuery({
     queryKey: ['user-liked-videos', userId],
     queryFn: ({ pageParam }) => videoApi.getLikedVideos(userId, pageParam),
-    initialPageParam: undefined as number | undefined,
+    initialPageParam: undefined as string| undefined,
     getNextPageParam: (lastPage) => {
         if(!lastPage || lastPage.length<10) return;
 
-        return lastPage[lastPage.length-1].id;
+        return lastPage[lastPage.length-1].createdAt;
     },
     enabled: !!canSeeLikes,
  });

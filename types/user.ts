@@ -1,5 +1,5 @@
 export interface user {
-    id: number;
+    id: string;
     username: string;
     bio: string;
     profilePictureUrl: string;

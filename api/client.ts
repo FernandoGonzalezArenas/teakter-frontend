@@ -5,7 +5,7 @@ client.ts
 import axios from 'axios';
 
 //definimos la url principal de acceso al backend
-const API_BASE_URL = 'http://localhost:8080';
+const API_BASE_URL =process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/media/api/v1';
 
 const apiClient = axios.create({
     baseURL: API_BASE_URL,
@@ -35,6 +35,12 @@ if (isAuthEndpoint) {
     return Promise.reject(error);
 }
 
+/*
+if (error.response && error.response.status === 404) {
+    console.warn(`¡alerta 404 detectada en la ruta: ${originalRequest.url}!`);
+    console.trace(); //que componentes pasaron por aqui cuando dio el 404
+}
+*/
 
 //si resibimos un 401 y no hemos intentado refrescar el token en esta peticion
 if (error.response.status === 401 && !originalRequest._retry) {

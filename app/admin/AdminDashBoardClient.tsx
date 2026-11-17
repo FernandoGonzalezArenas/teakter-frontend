@@ -5,6 +5,7 @@ import { adminApi } from "@/api/admin";
 import VideoCard from "@/components/VideoCard";
 import { Check, Trash2, ShieldAlert, Video as VideoIcon, Users, RefreshCw } from "lucide-react";
 import { ReportDetail, ReportType } from "@/types/admin";
+import { Video } from "@/types/video";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -22,13 +23,13 @@ queryFn: () => adminApi.getPendingReports(),
 
  //mutacion para descartar reporte
  const dismissMutation = useMutation({
-    mutationFn: ({targetId, type}: {targetId: number, type: ReportType}) => adminApi.dismissReport(targetId, type),
+    mutationFn: ({targetId, type}: {targetId: string, type: ReportType}) => adminApi.dismissReport(targetId, type),
     onSuccess: () => queryClient.invalidateQueries({queryKey: ['pending-reports']}),
  });
 
  //mutacion para borrar video
  const deleteVideoMutation = useMutation({
-    mutationFn: ({ id, reason}: { id: number, reason: string, videoUserId: number}) => adminApi.deleteVideo(id, { reason }),
+    mutationFn: ({ id, reason}: { id: string, reason: string, videoUserId: string}) => adminApi.deleteVideo(id, { reason }),
     onSuccess: (data, variables) => {
 const videoId = variables.id;
 const authorId = variables.videoUserId;
@@ -38,6 +39,7 @@ const authorId = variables.videoUserId;
         // 2. Remueve las interacciones de la caché (evita datos fantasma)
         queryClient.invalidateQueries({ queryKey: ['interactions-meta', videoId] });
         queryClient.invalidateQueries({ queryKey: ['interactions-comments', videoId] });
+            queryClient.invalidateQueries({ queryKey: ['video-feed']}); 
 
         // 3. Actualiza el perfil del creador (para que limpie su lista infinita y reste el contador de videos)
         if (authorId) {
@@ -49,7 +51,7 @@ const authorId = variables.videoUserId;
 
 //mutacion para banear usuario
 const banUserMutation = useMutation({
-    mutationFn: ({id, reason}: {id: number, reason: string}) => adminApi.banUser(id, { reason }),
+    mutationFn: ({id, reason}: {id: string, reason: string}) => adminApi.banUser(id, { reason }),
     onSuccess: (data, variables) => {
         const bannedUserId = variables.id;
         
@@ -60,6 +62,16 @@ const banUserMutation = useMutation({
         queryClient.invalidateQueries({queryKey: ['user-videos', bannedUserId]});
         queryClient.invalidateQueries({queryKey: ['sub-status', bannedUserId]});
 
+        queryClient.setQueryData(['video-feed'], (oldData: { pages: Video[][]; pageParams: unknown[]} | undefined) => {
+            if(!oldData) return oldData;
+            return {
+                ...oldData, 
+                pages: oldData.pages.map((page: Video[]) =>
+                    page.filter((video: Video) => video.userId !== bannedUserId)
+            ),
+            };
+        });
+
 //invalidar de forma global las interacciones de el usuario baneado
 queryClient.invalidateQueries({queryKey: ['interactions-meta']});
 queryClient.invalidateQueries({queryKey: ['interactions-comments']});
@@ -67,7 +79,7 @@ queryClient.invalidateQueries({queryKey: ['sub-status']});
     }
 });
 
-const handleAction = (type: 'DISMISS' | 'DELETE_VIDEO' | 'BAN_USER', targetId: number, reportType: ReportType) => {
+const handleAction = (type: 'DISMISS' | 'DELETE_VIDEO' | 'BAN_USER', targetId: string, reportType: ReportType) => {
 const reason = prompt("ingresa el motivo de auditoria para  esta accion: ");
 if(reason === null) return; //accion cancelada por el admin
 
@@ -76,7 +88,7 @@ if (type === 'DISMISS') {
 } else if (type === 'DELETE_VIDEO') {
     if(!reason) return alert("el motivo es obligatorio para borrar el video");
 const currentReport = reports?.find((r: ReportDetail) => r.targetId === targetId && r.type === 'VIDEO');
-const videoUserId = currentReport?.videoUserId || 0;
+const videoUserId = currentReport?.videoUserId || '';
 
     deleteVideoMutation.mutate({id: targetId, reason, videoUserId});
 } else if (type === 'BAN_USER') {
@@ -145,12 +157,13 @@ no se encontraron reportes pendientes en esta categoría
   //crear el objeto video para la VideoCard
   const mockVideo = {
     id: report.targetId,
-    userId: report.videoUserId || 0,
+    userId: report.videoUserId || '',
     title: report.videoTitle || "video sin titulo",
     description: report.videoDescription || "",
     duration: report.videoDuration || 0,
     videoUrl: report.videoUrl || "",
     thumbnailUrl: report.thumbnailUrl || "",
+    status: report.videoStatus,
     createdAt: report.videoCreatedAt || "",
   };
 

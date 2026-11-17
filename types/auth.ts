@@ -30,7 +30,7 @@ export interface AuthResponse {
 
 export interface UserData {
 username: string;
-userId: number;
+userId: string;
 role: string;
 email: string;    
 }

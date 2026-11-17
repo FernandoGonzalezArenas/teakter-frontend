@@ -11,7 +11,7 @@ import { Tv, Lock } from "lucide-react";
 
 export default function SubscriptionsPageClient() {
  const { id } = useParams();
- const userId = Number(id);
+ const userId = String(id);
  const { isOwner} = useAuth();
  const isMyProfile = isOwner(userId);
 const loadMoreRef = useRef<HTMLDivElement>(null);
@@ -31,11 +31,11 @@ const { data: infiniteData,
 } = useInfiniteQuery({
 queryKey: ['user-subs-videos', userId],
 queryFn: ({ pageParam }) => videoApi.getSubsChannelVideos(userId, pageParam),
-initialPageParam: undefined as number | undefined,
+initialPageParam: undefined as string| undefined,
 getNextPageParam: (lastPage) => {
     if(!lastPage || lastPage.length<10) return;
 
-    return lastPage[lastPage.length-1].id;
+    return lastPage[lastPage.length-1].createdAt;
 },
 enabled: !!canSeeSubs,
 });

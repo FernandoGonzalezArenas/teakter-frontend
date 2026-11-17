@@ -1,7 +1,3 @@
-/*
-componente de login
-*/
-
 'use client'
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";

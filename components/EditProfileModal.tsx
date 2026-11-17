@@ -48,7 +48,6 @@ profilePictureUrl: finalImageUrl,
 privacyLikes,
 privacySubs
 });
-//console.log('datos de el perfil actualizados con exito');
 
 //refrescar datos y cerrar el modal de edicion
 queryClient.invalidateQueries({ queryKey: ['user', perfil.id] });

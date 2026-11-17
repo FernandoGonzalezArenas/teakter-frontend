@@ -10,11 +10,17 @@ interface Props {
 }
 
 export default function VideoCard({ video }: Props){
-const {data: perfil} = useQuery({
+const {data: perfil, error} = useQuery({
     queryKey: ['user', video.userId],
-    queryFn: () => userApi.getProfile(video.userId),
+    queryFn: () => userApi.getProfile(video.userId).catch(() => null),
+    enabled: !!video,
     staleTime: 1000*60*10, //cache de 10 minutos
+    retry: false,
 })
+
+if (error) {
+    console.log('error en la obtencion de el perfil en la VideoCard');
+}
 
 const handleDuration = (tiempo: number): string => {
 const horas: number = Math.floor(tiempo / 3600);
@@ -62,7 +68,7 @@ return "hace un momento";
 
 return (
     <div className="flex flex-col w-full gap-3 bg-transparent text-zinc-900 dark:text-zinc-100 transition-colors">
-    <Link href={`/watch/${video.id}?type=${videoType}`} className="group block">
+    <Link href={`/watch?id=${video.id}&type=${videoType}`} className="group block">
    <div className="relative aspect-video overflow-hidden rounded-xl bg-zinc-200 dark:bg-zinc-800 border border-zinc-300/50 dark:border-zinc-700/50">
     <Image
     src={video.thumbnailUrl}

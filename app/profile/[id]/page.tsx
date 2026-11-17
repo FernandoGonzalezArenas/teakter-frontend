@@ -7,9 +7,10 @@ params: Promise<{ id: string }>; // 👈 Promise aquí
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { id } = await params;
+const baseUrl=process.env.NEXT_PUBLIC_API_URL;
 
     try {
-const res = await fetch(`http://localhost:8080/users/${id}`, {
+const res = await fetch(`${baseUrl}/users/${id}`, {
 next: {revalidate: 60}
 });
 

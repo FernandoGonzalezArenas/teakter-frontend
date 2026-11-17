@@ -36,16 +36,13 @@ const [retryKey, setRetryKey]= useState(0);
 
 //efecto para HLS de el manifiesto .m3u8
 useEffect(() => {
-console.log("entrando a el useEfect para HLS");
 
     const videoElement=videoRef.current;
     if(!videoElement || !video.videoUrl) return;
-console.log("la URL es: ", video.videoUrl);
 
   let hls: Hls | null = null;
   
 if (Hls.isSupported()) {
-    console.log("entrando a el if de hls soportado, donde deveria estar chrome con hls.js y la URL: ", video.videoUrl);
     hls=new Hls({
         //numero de reintentos para errores de el manifiesto (.m3u8)
         manifestLoadingMaxRetry: 4,
@@ -67,12 +64,10 @@ hls.on(Hls.Events.ERROR, (event, data) => {
     if (data.fatal) {
         switch (data.type) {
             case Hls.ErrorTypes.NETWORK_ERROR:
-console.error('error fatal, se agotaron los reintentos para el video: ', data);
 setErrorState(true);
 hls?.destroy();
             break;
 case Hls.ErrorTypes.MEDIA_ERROR:
-    console.warn('Error de media, intentando recuperar...');
     hls?.recoverMediaError();
     break;        
             default:
@@ -83,14 +78,14 @@ hls?.destroy();
     }
 });
 } else   if (videoElement.canPlayType('application/vnd.apple.mpegurl')) {
-    console.log("entrando al else para el navegador safari con HLS y la URL: ", video.videoUrl);
     videoElement.src = video.videoUrl;
   } 
 
   return() => {
     if (hls) {
-        hls.detachMedia();
-        hls.destroy();
+        hls.stopLoad(); //detiene la carga de fracmentos pendientes
+        hls.detachMedia(); //desmonta el elemento video
+        hls.destroy(); //libera la memoria de el componente si se sale hacia otra pagina
     }
     setErrorState(false);
   }

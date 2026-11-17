@@ -1,6 +1,3 @@
-/*
-componente de la pagina principal
-*/
 'use client'
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { videoApi } from "@/api/video";
@@ -13,14 +10,20 @@ import { useEffect, useMemo, useRef } from "react";
 
 export default function HomePageClient() {
 const { user } = useAuth();
-const userId = user?.userId ? Number(user?.userId) : null;
+const userId = user?.userId ? String(user?.userId) : null;
 const loadMoreRef = useRef<HTMLDivElement>(null);
 
-const {data: usuario } = useQuery({
+const {data: usuario, error: errorusuario } = useQuery({
 queryKey: ['current_user', userId],
 queryFn: () => userApi.getProfile(userId!),
 enabled: !!userId,
 });
+
+/*
+if (errorusuario) {
+  console.log('error con el usuario actual en la HomePage');
+}
+*/
 
   const {data: infiniteData, 
     fetchNextPage,
@@ -29,10 +32,10 @@ enabled: !!userId,
     isLoading, error} = useInfiniteQuery({
     queryKey: ['video-feed'],
     queryFn: ({ pageParam}) => videoApi.getLongsFeed(pageParam),
-    initialPageParam: undefined as number | undefined,
+    initialPageParam: undefined as string| undefined,
     getNextPageParam: (lastPage) => {
       if(lastPage.length<10) return;
-      return lastPage[lastPage.length-1].id;
+      return lastPage[lastPage.length-1].createdAt;
     },
   });
 

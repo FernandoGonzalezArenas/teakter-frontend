@@ -24,18 +24,19 @@ export interface IndividualReport {
 }
 
 export interface ReportDetail {
-    targetId: number;
+    targetId: string;
     type: ReportType;
     status: string;
     totalReports: number;
     reasonsCount: Record<string, number>;
     reportDescriptions: IndividualReport[];
-    videoUserId?: number;
+    videoUserId?: string;
     videoTitle?: string;
     videoDescription?: string;
     videoDuration?: number;
     videoUrl?: string;
     thumbnailUrl?: string;
+    videoStatus: string;
     videoCreatedAt?: string;
     targetUsername?: string;
     profilePictureUrl?: string;

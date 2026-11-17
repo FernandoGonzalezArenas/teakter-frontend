@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 
 interface ReportButtonProps {
     type: ReportType;
-    targetId: number | string;
+    targetId: string;
     onlyIcon?: boolean;
     onActionComplete?: () => void;
 }

@@ -2,8 +2,8 @@ import { Comments } from "./comments";
 import { status } from "./likes";
 
 export interface Video {
-    id: number;
-    userId: number;
+    id: string;
+    userId: string;
     title: string;
     description: string;
     duration: number;
@@ -20,8 +20,8 @@ export interface Interactions {
 }
 
 export interface VideoPlayback {
-    id: number;
-    userId: number;
+    id: string;
+    userId: string;
     title: string;
     description: string;
     duration: number;

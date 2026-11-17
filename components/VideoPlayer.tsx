@@ -62,12 +62,10 @@ hls.on(Hls.Events.ERROR, (event, data) => {
     if (data.fatal) {
         switch (data.type) {
             case Hls.ErrorTypes.NETWORK_ERROR:
-console.error('Error de red fatal, se agotaron los reintentos automaticos:', data);
 setErrorState(true);
 hls?.destroy();
             break;
         case Hls.ErrorTypes.MEDIA_ERROR:
-            console.warn("Error de media, intentando recuperar...");
             hls?.recoverMediaError();
             break;
             default:
@@ -84,8 +82,9 @@ hls?.destroy();
 
     return() => {
         if (hls) {
-            hls.detachMedia();
-            hls.destroy();
+            hls.stopLoad(); //detiene la carga de fracmentos pendientes en la red
+            hls.detachMedia(); //desmonta el elemento video
+            hls.destroy(); //libera la memoria de el componente si el usuario se muebe hacia fuera de la pagina
         }
         setErrorState(false);
     }

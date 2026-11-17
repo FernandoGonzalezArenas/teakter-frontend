@@ -1,7 +1,3 @@
-/*
-formulario de subida de archivos.
-*/
-
 'use client';
 import { useState } from "react";
 import { videoApi } from "@/api/video";
@@ -43,16 +39,13 @@ const handleUpload = async (e: React.FormEvent) => {
     setIsUploading(true);
     try {
 //se obtienen las 2 URL firmadas (video y miniatura)
-console.log('obteniendo las URLs firmadas de subida de el video');
 const [videoData, thumbData, durationFloat] = await Promise.all([
     videoApi.getUploadUrl(videoFile.name),
     videoApi.getThumbUploadUrl(thumbFile.name),
     getVideoDuration(videoFile)
 ]);
-console.log('URLs firmadas de subida y duracion de el video obtenidos');
 
 //subir archivos directo a minio o AWS S3 con fetch nativo porque axios a veces agrega headers que rompen la firma
-console.log('iniciando la subida de el video y miniatura a AWS');
 await Promise.all([
     fetch(videoData.uploadUrl, {
     method: 'PUT',
@@ -66,7 +59,6 @@ fetch(thumbData.uploadUrl, {
     headers: { 'Content-Type': thumbFile.type}
 })
 ]);
-console.log('video y miniatura subidos a AWS');
 
 //obtener la duracion de el video
 const duration=Math.round(durationFloat);
@@ -79,13 +71,11 @@ await videoApi.saveMetadata({
     filename: videoData.finalFileName,
     thumbnailUrl: thumbData.finalFileName
 });
-console.log('datos guardados en la base de datos de el video y miniatura subidos a AWS');
 
 alert("video subido con exito. tu video se esta procesando y estara disponible en unos momentos");
 router.push(`/profile/${user?.userId}`);
     }catch(error){
-console.error("Error durante el flujo de subida:", error);
-            alert("Error al subir el video");
+            alert("Error al subir el video"+ error);
         } finally {
     setIsUploading(false);
 }

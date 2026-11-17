@@ -47,7 +47,7 @@ const goToRandomShort = async() => {
             const randomIndex = Math.floor(Math.random() * shorts.length);
 const shortId= shorts[randomIndex].id;
 
-router.push(`/watch/${shortId}?type=shorts`);
+router.push(`/watch?id=${shortId}&type=shorts`);
 }
 }catch(error) {
     console.error("error al cargar shorts: ", error);
@@ -61,7 +61,7 @@ const handleLogout =async () => {
     if(refreshToken){
         try{
 //se llama a el logout de el useAuth
-await authApi.logout({ refreshToken });
+await authApi.logout();
         }catch(error){
 console.error("error al cerrar sesion en el servidor ", error);
         }

@@ -1,5 +1,5 @@
 'use client'
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import {useRouter, useSearchParams } from "next/navigation";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { videoApi } from "@/api/video";
 import VideoPlayer from "@/components/VideoPlayer";
@@ -7,10 +7,9 @@ import { useEffect, useCallback, useMemo } from "react";
 import LongVideoPlayer from "@/components/LongVideoPlayer";
 
 export default function WatchPageClient(){
-    const { id } = useParams();
     const router= useRouter();
-    const videoId = Number(id);
 const searchParams = useSearchParams();
+const videoId=searchParams.get('id');
 const videoType = searchParams.get('type');
 
 //obtenemos la lista de videos segun el tipo de la solicitud
@@ -25,11 +24,11 @@ queryFn: ({ pageParam }) => {
 videoApi.getShortsFeed(pageParam)
 : videoApi.getLongsFeed(pageParam);
 },
-initialPageParam: undefined as number | undefined,
+initialPageParam: undefined as string| undefined,
 //esta funcion determina cual es el siguiente lastId
 getNextPageParam: (lastPage) => {
     if(lastPage.length<10) return undefined; //no hay mas si la ultima pagina es menor al limite
-    return lastPage[lastPage.length-1].id; //el id de el ultimo video resibido
+    return lastPage[lastPage.length-1].createdAt; //la fecha de el ultimo video resibido
 },
 });
 
@@ -52,7 +51,7 @@ if (videos.length>0 && videoId) {
 
     const {data: currentVideo, isLoading } = useQuery({
         queryKey: ['video-playback', videoId],
-        queryFn: () => videoApi.getPlaybackInfo(videoId),
+        queryFn: () => videoApi.getPlaybackInfo(videoId!),
         enabled: !!videoId,
         refetchOnWindowFocus: false,
         staleTime: 1000*60*5,
@@ -66,7 +65,8 @@ useEffect(() => {
 
         if (nextVideo) {
             //precargamos la ruta de el siguiente video
-            router.prefetch(`/watch/${nextVideo.id}?type=${videoType}`);
+            const typeParam=videoType ? `&type=${videoType}` : '';
+            router.prefetch(`/watch?id=${nextVideo.id}${typeParam}`);
         }
     }
 }, [videos, videoId, router, videoType]);
@@ -74,18 +74,22 @@ useEffect(() => {
 const handleNext = useCallback(() => {
     if(videos.length===0) return;
     const currentIndex = videos.findIndex(v => v.id === videoId);
+    const typeParam=videoType ? `&type=${videoType}` : '';
     if (currentIndex < videos.length-1) {
-        router.replace(`/watch/${videos[currentIndex+1].id}?type=${videoType}`);
+        router.replace(`/watch?id=${videos[currentIndex+1].id}${typeParam}`);
     }else {
-        router.replace(`/watch/${videos[0].id}?type=${videoType}`);
+        router.replace(`/watch?id=${videos[0].id}${typeParam}`);
     }
 }, [videos, videoId, router, videoType]);
 
 const handlePrev= useCallback(() => {
     if(videos.length===0) return;
     const currentIndex=videos.findIndex(v => v.id === videoId);
+    const typeParam=videoType ? `&type=${videoType}` : '';
     if (currentIndex > 0) {
-        router.replace(`/watch/${videos[currentIndex-1].id}?type=${videoType}`);
+        router.replace(`/watch?id=${videos[currentIndex-1].id}${typeParam}`);
+    } else {
+        router.replace(`/watch?id=${videos[videos.length-1].id}${typeParam}`);
     }
 }, [videos, videoId, router, videoType]);
 

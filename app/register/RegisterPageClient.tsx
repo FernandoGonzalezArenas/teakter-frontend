@@ -1,7 +1,3 @@
-/*
-componente de register
-*/
-
 'use client'
 import React, { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
@@ -17,6 +13,7 @@ export default function RegisterPageClient(){
     })
     const {register, isLoading, error} = useAuth();
 const [emailError, setEmailError] = useState<string | null>(null);
+const [successReg, setSuccessReg] = useState<string | null>(null);
 
 //funcion de validacion con expresion regular estandar
 const validateEmail = (email: string): boolean => {
@@ -50,7 +47,7 @@ if(!isEmailValid) return;
 
         const success= await register(form);
         if(success) {
-            alert("registro exitoso, te hemos enviado un correo de confirmacion, porfavor revisa tu bandeja de entrada de correo para confirmar.");
+            setSuccessReg("registro exitoso, te hemos enviado un correo de confirmacion, porfavor revisa tu bandeja de entrada de correo para confirmar.");
         }
     }
 
@@ -125,6 +122,7 @@ onChange={(e) => setForm({...form, address: e.target.value})}
 </div>
 
 {error && <p role="alert" className="text-red-600 dark:text-red-400 text-sm font-medium">{error}</p>}
+{successReg && <p role="alert" className="bg-indigo-700 dark:bg-cyan-700 text-sm font-medium">{successReg}</p>}
 
 <button
 type="submit"

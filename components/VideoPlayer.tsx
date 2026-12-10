@@ -28,7 +28,7 @@ import { useAuth } from "@/hooks/useAuth";
 const [showComments, setShowComments] = useState(false);
 const queryClient = useQueryClient();
 const router = useRouter();
-const { isOwner} = useAuth();
+const { user, isOwner} = useAuth();
 const [errorState, setErrorState]=useState(false);
 
 //efecto HLS, carga el manifiesto .m3u8 en el elemento video
@@ -101,7 +101,7 @@ useEffect(() => {
 
 //cargamos todo de las interacciones al principio
 const {data: interactions, isLoading} = useQuery({
-queryKey: ['interactions-meta', video.id],
+queryKey: ['interactions-meta', video.id, user?.userId ?? 'guest'],
 queryFn: () => videoApi.getInteractions(video.id),
 refetchOnWindowFocus: false,
 staleTime: 1000*60*5,
@@ -112,8 +112,11 @@ const likeMutation = useMutation({
     mutationFn: () => likesApi.toggleLike(video.id),
     onSuccess: () => {
         //refrescamos e invalidamos interactions para ver el nuevo conteo y estado
-        queryClient.invalidateQueries({queryKey: ['interactions-meta', video.id]});
-    }
+        queryClient.invalidateQueries({queryKey: ['interactions-meta', video.id, user?.userId ?? 'guest']});
+    },
+    onError: (err) => {
+console.error('Error al alternar el like en el reproductor de shorts: ', err);
+    },
 });
 
 const isLiked= !!interactions?.status?.isLikedByUser;

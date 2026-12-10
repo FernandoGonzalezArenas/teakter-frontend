@@ -1,17 +1,12 @@
-/*
-barra de navegacion para aparecer en la parte superior de las paginas
-*/
-
 'use client'
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { authApi } from "@/api/auth";
 import { SearchBar } from "./SearchBar";
 import { useAuth } from "@/hooks/useAuth";
 import { videoApi } from "@/api/video";
 import { ShieldAlert, Zap, Sun, Moon } from "lucide-react";
 import { useEffect, useState } from "react";
-//import Image from "next/image";
+import Image from "next/image";
 
 export default function Navbar(){
 const router= useRouter();
@@ -57,17 +52,7 @@ router.push(`/watch?id=${shortId}&type=shorts`);
 };
 
 const handleLogout =async () => {
-    const refreshToken=localStorage.getItem('refreshToken');
-    if(refreshToken){
-        try{
-//se llama a el logout de el useAuth
-await authApi.logout();
-        }catch(error){
-console.error("error al cerrar sesion en el servidor ", error);
-        }
-    }
-
-logout();
+await logout();
 
 router.refresh();
 router.push('/');
@@ -78,17 +63,15 @@ return (
     <nav className="flex justify-between items-center p-4 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white shadow-md border-b border-zinc-200 dark:border-zinc-800 transition-colors duration-300">
 
         <Link href="/" className="flex items-center gap-2 group">
-{/*
 <div className="relative w-8 h-8">
 <Image
-src="/logo.png"
+src="/globo.svg"
 alt=""
 fill
 className="object-contain"
 priority
 />    
 </div>
-*/}
 {/* el color cambia de azul fuerte a cian brillante */}
 <span className="text-2xl font-black text-indigo-600 dark:text-cyan-400 group-hover:text-indigo-500 dark:group-hover:text-cyan-300 transition-colors">
     teakter

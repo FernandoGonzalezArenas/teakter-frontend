@@ -9,7 +9,7 @@ interface AuthContextType {
     isLoading: boolean;
     error: string | null;
     login: (data: LoginRequest) => Promise<boolean>;
-        logout: () => void;
+        logout: () => Promise<void>;
     register: (data: RegisterRequest) => Promise<boolean>;
         isOwner: (resourceUserId: string | number) => boolean;
 }
@@ -24,9 +24,7 @@ const [user, setUser ] = useState<UserData | null>(null);
 
 const fetchCurrentUser = useCallback(async () => {
     try{
-//        console.log('obteniendo los datos de el usuario en useAuth despues de iniciar sesion');
 const response = await authApi.me();
-//console.log('datos obtenidos: ', response.data);
 setUser(response.data);
     } catch(err: unknown){
         if(axios.isAxiosError(err) && err.response?.status === 401){
@@ -40,6 +38,17 @@ console.warn('ocurrio un error inesperado al consultar la sesion: ', err);
 }, []);
 
 useEffect(() => {
+    const handleSessionExpired = () => {
+        setUser(null);
+    };
+
+    window.addEventListener('auth:session-expired', handleSessionExpired);
+    return() => {
+        window.removeEventListener('auth:session-expired', handleSessionExpired);
+    };
+}, []);
+
+useEffect(() => {
 fetchCurrentUser();
 }, [fetchCurrentUser]);
 
@@ -47,9 +56,7 @@ fetchCurrentUser();
         setIsLoading(true);
         setError(null);
         try {
-//            console.log('iniciando sesion en useAuth frontend');
             await authApi.login(data);
-//            console.log('sesion iniciada, ahora se obtendran los datos de el usuario autenticado');
 await fetchCurrentUser();
             return true;
     }catch(err: unknown){

@@ -30,7 +30,7 @@ const videoId = video.id;
 const [isMuted, setIsMuted ] = useState(false);
 const [progress, setProgress] = useState(0);
 const [duration, setDuration ]= useState(video.duration || 0);
-const { isOwner } = useAuth();
+const { user,  isOwner } = useAuth();
 const [errorState, setErrorState]=useState(false);
 const [retryKey, setRetryKey]= useState(0);
 
@@ -100,7 +100,7 @@ return () => clearTimeout(timer);
 
 //consepto de datos para las interacciones
 const {data: interactions} = useQuery({
-    queryKey: ['interactions-meta', video.id],
+    queryKey: ['interactions-meta', video.id, user?.userId ?? 'guest'],
     queryFn: () => videoApi.getInteractions(video.id),
     refetchOnWindowFocus: false,
     staleTime: 1000*60*5,
@@ -120,8 +120,11 @@ const isMyVideo = isOwner(video.userId);
 const likeMutation = useMutation({
     mutationFn: () => likesApi.toggleLike(video.id),
     onSuccess: () => {
-        queryClient.invalidateQueries({queryKey: ['interactions-meta', video.id]});
-    }
+        queryClient.invalidateQueries({queryKey: ['interactions-meta', video.id, user?.userId ?? 'guest']});
+    },
+    onError: (err) => {
+console.error('Error al alternar el like en el reproductor de videos largos: ', err);
+    },
 });
 
 const isLiked = !!interactions?.status?.isLikedByUser;

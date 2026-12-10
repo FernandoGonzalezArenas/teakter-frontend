@@ -1,7 +1,3 @@
-/*
-client.ts
-*/
-
 import axios from 'axios';
 
 //definimos la url principal de acceso al backend
@@ -28,19 +24,12 @@ const isAuthEndpoint =
 originalRequest?.url?.includes('/auth/login') ||
 originalRequest?.url?.includes('/auth/register') ||
 originalRequest?.url?.includes('/auth/logout') ||
-originalRequest?.url?.includes('/auth/refresh') ||
-originalRequest?.url?.includes('/auth/me');
+originalRequest?.url?.includes('/auth/refresh') 
+//originalRequest?.url?.includes('/auth/me');
 
 if (isAuthEndpoint) {
     return Promise.reject(error);
 }
-
-/*
-if (error.response && error.response.status === 404) {
-    console.warn(`¡alerta 404 detectada en la ruta: ${originalRequest.url}!`);
-    console.trace(); //que componentes pasaron por aqui cuando dio el 404
-}
-*/
 
 //si resibimos un 401 y no hemos intentado refrescar el token en esta peticion
 if (error.response.status === 401 && !originalRequest._retry) {
@@ -49,15 +38,18 @@ if (error.response.status === 401 && !originalRequest._retry) {
 
     try{
         //la cookie refreshToken viaja automaticamente hacia /authh/refresh
-//        console.log('refrescando tokens y se adjuntan automaticamente a la cookie');
         await apiClient.post('/auth/refresh');
-//console.log('token refrescado y cookie actualizada');
         //reintentamos la peticion original (ahora la cookie accessToken estara actualizada)
         return apiClient(originalRequest);
     } catch(refreshError) {
-        if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
+        if(typeof window !== 'undefined'){
+window.dispatchEvent(new Event('auth:session-expired'));
+
+const isSessionCheck = originalRequest?.url?.includes('/auth/me');
+        if (!isSessionCheck && !window.location.pathname.includes('/login')) {
             window.location.href='/login';
         }
+    }
         return Promise.reject(refreshError);
     }
 }

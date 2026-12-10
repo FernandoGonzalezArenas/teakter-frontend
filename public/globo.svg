@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500">
+  <defs>
+    <!-- Degradado principal para el globo/cometa verde -->
+    <linearGradient id="cometGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="50%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+
+    <!-- Degradado para la estela de velocidad del cometa -->
+    <linearGradient id="cometTail" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#065F46" stop-opacity="0" />
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0.6" />
+    </linearGradient>
+
+    <!-- Sombra para dar profundidad a las letras -->
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.4" />
+    </filter>
+  </defs>
+
+  <!-- Fondo dinámico sutil para visualizar el contraste (útil en modo oscuro/claro) -->
+  <rect width="500" height="500" rx="100" fill="#0F172A" opacity="0.03" />
+
+  <!-- Estela del cometa que simboliza multimedia y flujo de mensajes -->
+  <path d="M 120 400 Q 180 320, 240 280 L 180 340 Z" fill="url(#cometTail)" />
+  <path d="M 90 430 Q 150 360, 210 310 L 160 360 Z" fill="url(#cometTail)" opacity="0.5" />
+
+  <!-- Cuerpo principal del globo/cometa de comunicación -->
+  <path d="M 250 60 C 370 60, 440 140, 440 230 C 440 320, 360 390, 260 390 C 230 390, 195 380, 165 365 L 90 410 L 125 335 C 95 295, 60 260, 60 230 C 60 140, 130 60, 250 60 Z" fill="url(#cometGreen)" filter="url(#shadow)" />
+
+  <!-- Brillo superior para darle volumen tridimensional -->
+  <path d="M 170 95 C 220 80, 290 85, 340 105 C 310 85, 260 75, 210 80 C 190 82, 175 88, 170 95 Z" fill="#FFFFFF" opacity="0.4" />
+
+  <!-- Letras TK en azul (con borde blanco o sutil resplandor para destacar sobre el verde) -->
+  <text x="260" y="262" font-family="&#39;Inter&#39;, &#39;Segoe UI&#39;, sans-serif" font-size="140" font-weight="900" fill="#2563EB" stroke="#FFFFFF" stroke-width="6" text-anchor="middle" letter-spacing="-6" filter="url(#shadow)">TK</text>
+</svg>

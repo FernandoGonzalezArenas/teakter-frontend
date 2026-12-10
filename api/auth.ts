@@ -1,7 +1,3 @@
-/*
-servicio para el AuthController, conecta los endpoints de el backend con el frontend
-*/
-
 import apiClient from "./client";
 import { RegisterRequest, LoginRequest, AuthResponse } from '../types/auth';
 
